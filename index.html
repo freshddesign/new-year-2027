@@ -720,18 +720,38 @@ footer a{color:var(--blue)}
 .leaflet-popup-content p{margin:4px 0 0}
 #wrap{grid-area:map;position:relative;min-height:0}#wrap #map{position:absolute;inset:0}
 @media(max-width:980px){
- body{height:auto;grid-template:auto 46vh auto auto/minmax(0,1fr);grid-template-areas:"head" "map" "bar" "side"}
- #side{display:contents}#top{grid-area:head;background:var(--panel);padding:14px 16px 2px}#rest{grid-area:side;background:var(--panel);padding:12px 18px 0}
- h1{font-size:22px;margin-bottom:8px}#next b{font-size:25px}#next{margin-bottom:10px}
- #bar{grid-template-columns:auto auto minmax(0,1fr);gap:10px;border:0}#track{grid-column:1/-1;grid-row:2}#clock{width:auto;font-size:14px}
- #list{max-height:none}#full{left:8px;bottom:36px}#key{left:8px;top:8px;font-size:12px;gap:2px 10px;padding:5px 8px}.leaflet-container .leaflet-control-attribution{font-size:10px}
+ /* Phones and tablets: everything stays in place and only the list scrolls. */
+ html{height:100%}body{height:100vh;height:100dvh;min-height:500px;grid-template:auto minmax(150px,1.15fr) auto auto minmax(120px,1fr)/minmax(0,1fr);grid-template-areas:"head" "map" "bar" "find" "list"}
+ #side,#rest{display:contents}
+ #top{grid-area:head;background:var(--panel);padding:9px 14px 8px}
+ h1{font-size:17px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #next{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;font-size:13px;line-height:1.3}
+ #next span:nth-of-type(1){grid-area:1/1}#next span:nth-of-type(2){grid-area:1/2}
+ #next strong{grid-area:2/1;margin:0;height:2.6em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ #next b{grid-area:2/2;font-size:18px;line-height:1.3;min-width:142px}
+ #next.end{display:block}
+ #bar{grid-template-columns:auto auto minmax(0,1fr);gap:7px 10px;border:0;padding:7px 14px}#bar button{padding:5px 12px}#bar #track button{padding:5px 0}
+ #track{grid-column:1/-1;grid-row:2}#clock{width:auto;font-size:14px}
+ #find{grid-area:find;background:var(--panel);padding:0 14px 9px;display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:600;border-bottom:1px solid var(--line)}
+ #find label{font-size:13px;white-space:nowrap}#q{margin-top:1px;height:36px;padding:4px 9px}
+ #tz{display:block;margin:0}#tz select{display:block;width:100%;max-width:none;height:36px;margin-top:1px}
+ #hits{position:absolute;top:100%;left:0;right:0;margin:0;background:var(--panel);box-shadow:0 12px 24px #0009;max-height:46vh;overflow:auto}#hits li{padding:0 14px}#hits li:not(:has(button)){padding:10px 14px}
+ #list{grid-area:list;margin:0;border:0;min-height:0;background:var(--panel);-webkit-overflow-scrolling:touch}#list button{padding:8px 14px}
+ footer{display:none}#list .cta{display:block;padding:12px 14px;font-size:14px;color:var(--mute)}
+ #full{left:auto;right:10px;bottom:auto;top:78px;width:34px;height:34px}#full span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #key{left:8px;top:8px;font-size:11px;gap:1px 9px;padding:4px 7px;max-width:calc(100% - 60px)}#key i{width:10px;height:10px;margin-right:4px}
+ .leaflet-container .leaflet-control-attribution{font-size:10px}
 }
+#list .cta a{color:var(--blue)}.short{display:none}#info{display:none}
+@media(max-width:980px){.long{display:none}.short{display:inline}#info:not([hidden]){display:block;position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 16px);overflow:auto;z-index:650;background:#fff;color:#12283c;border-radius:8px;padding:9px 46px 10px 12px;font-size:13px;line-height:1.35;max-width:460px}#info b{font-size:15px}#info p{margin:2px 0 0}#info button{position:absolute;top:2px;right:2px;width:40px;height:40px;border:0;background:none;color:#12283c;font-size:22px;cursor:pointer}}
+@media(min-width:981px){#list .cta{display:none}#find{display:contents}}
 @media(min-width:981px){#rest{display:flex;flex-direction:column;min-height:0;flex:1}}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="map"></div>
-<div id="key"><span><i style="background:#2c4a66"></i>Still 2026</span><span><i style="background:#ff3333"></i>Midnight in the last hour</span><span><i style="background:#38b6ff"></i>Already 2027</span></div>
+<div id="key"><span><i style="background:#2c4a66"></i>Still 2026</span><span><i style="background:#ff3333"></i><span class="long">Midnight in the last hour</span><span class="short">Just arrived</span></span><span><i style="background:#38b6ff"></i>Already 2027</span></div>
+<div id="info" role="status" hidden></div>
 <button id="full" type="button"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg><span>Full screen</span></button></div>
 <div id="bar">
   <button id="play" aria-pressed="false">Play</button><button id="live" aria-pressed="true" title="Return to the real time now">Live</button>
@@ -740,10 +760,10 @@ footer a{color:var(--blue)}
 <div id="side">
   <div id="top"><h1>When 2027 arrives in every country</h1><p id="next"></p></div>
   <div id="rest">
-    <label for="q">Find a country or city</label>
+    <div id="find"><div><label for="q">Find a country or city</label>
     <input id="q" autocomplete="off" placeholder="Bulgaria, New York, Tokyo">
-    <ul id="hits"></ul>
-    <div id="tz"><label for="tzs">Show times in</label><select id="tzs"></select></div>
+    <ul id="hits"></ul></div>
+    <div id="tz"><label for="tzs">Show times in</label><select id="tzs"></select></div></div>
     <ul id="list"></ul>
     <footer>Want a map like this for your website? <a href="https://geocadder.bg/" target="_blank" rel="noopener">Geocadder makes them</a>.</footer>
   </div>
@@ -788,9 +808,11 @@ const add=(z,l)=>{(by[z]??=[]).push(l);l.on("click",e=>showPopup(z,e.latlng))};
 L.geoJSON(G,{style:{color:"#0c1c2c",weight:.7,fillOpacity:1,fillColor:COL.todo},onEachFeature:(f,l)=>{const z=f.properties.z;l.addTo(map);add(z,l);
   const b=l.getBounds();if(b.getEast()-b.getWest()<5&&b.getNorth()-b.getSouth()<5)add(z,L.circleMarker(b.getCenter(),{radius:3,weight:.7,color:"#0c1c2c",fillOpacity:1,fillColor:COL.todo}).addTo(map))}});
 function showPopup(z,at){const d=el("div");d.append(el("b",label(z)),el("p",`2027 begins at ${full(mom(z))}${shownName?(shownName==="UTC"?" UTC":` ${shownName} time`):" your time"}`),el("p",off(Z[z][0])));if(CHANGED[z])d.append(el("p",CHANGED[z]));
+  // On phones the map is too low for a popup, so the details open as a panel at its bottom edge.
+  if(innerWidth<=980){const x=el("button","×");x.setAttribute("aria-label","Close");x.onclick=()=>{$("info").hidden=true};$("info").replaceChildren(d,x);$("info").hidden=false;return}
   L.popup({maxWidth:250}).setLatLng(at).setContent(d).openOn(map)}
 
-const toMap=()=>{if(innerWidth<=980)$("wrap").scrollIntoView({block:"start"})};
+const toMap=()=>{if(innerWidth<=980){$("hits").replaceChildren();$("q").blur()}};
 // ---- List of midnights ----
 const moments=[...new Set(Object.keys(Z).map(mom))].sort((a,b)=>a-b);
 const BIG=["United States","China","India","Brazil","Russia","Japan","Germany","United Kingdom","France","Italy","Spain","Australia","Canada","Mexico","Indonesia","Turkey","Saudi Arabia","Egypt","South Africa","New Zealand","South Korea","Nigeria","Argentina","Pakistan","Bangladesh"];
@@ -802,6 +824,7 @@ const rows=moments.map(m=>{const li=el("li"),b=el("button"),t=el("b"),s=el("span
 function times(){rows.forEach(r=>{const p=parts(r.m);r.t.replaceChildren(document.createTextNode(p.t),el("small",p.d))})}
 
 // ---- Time control ----
+{const li=el("li",null,"cta"),a=el("a","Geocadder makes them");a.href="https://geocadder.bg/";a.target="_blank";a.rel="noopener";li.append("Want a map like this for your website? ",a,".");$("list").append(li)}
 let now=Date.now(),live=true,timer=null,lastRow=-2;
 const span=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),p=x=>String(x).padStart(2,"0");return(d?d+" d ":"")+h+" h "+p(Math.floor(s%3600/60))+" min "+p(s%60)+" s"};
 function set(t){now=t;
@@ -810,11 +833,11 @@ function set(t){now=t;
   $("s").setAttribute("aria-valuetext",full(t));
   $("live").setAttribute("aria-pressed",live);$("play").setAttribute("aria-pressed",!!timer);$("play").textContent=timer?"Pause":"Play";
   let cur=-1;rows.forEach((r,i)=>{r.li.className=t<r.m?"":t<r.m+60*MIN?"now":"done";if(t>=r.m)cur=i});
-  if(cur!==lastRow){lastRow=cur;if(innerWidth>980){const L0=$("list"),r=rows[Math.max(0,cur)].li;L0.scrollTop=r.offsetTop-L0.offsetTop}}
+  if(cur!==lastRow){lastRow=cur;{const L0=$("list"),r=rows[Math.max(0,cur)].li;L0.scrollTop=r.offsetTop-L0.offsetTop}}
 }
 // The countdown always uses the real time, whatever the slider shows.
-function countdown(){const t=Date.now(),n=moments.find(m=>m>t),box=$("next");
-  if(n)box.replaceChildren(el("span","Next countries to enter 2027:"),el("strong",short(n,3)),el("span","Time left"),el("b",span(n-t)));
+function countdown(){const t=Date.now(),n=moments.find(m=>m>t),box=$("next");box.className=n?"":"end";
+  if(n)box.replaceChildren(el("span",innerWidth<=980?"Next to enter 2027:":"Next countries to enter 2027:"),el("strong",short(n,3)),el("span","Time left"),el("b",span(n-t)));
   else box.replaceChildren(el("b","It's 2027 everywhere"),el("span","Move the slider to watch it again."))}
 const stop=()=>{if(timer){cancelAnimationFrame(timer);timer=null}};
 $("play").onclick=()=>{if(timer){stop();set(now);return}live=false;let t=now<START-60*MIN||now>=START+1560*MIN?START-60*MIN:now,last=performance.now();
@@ -842,7 +865,7 @@ const GROUPS=[["Europe",[["Bulgaria (Sofia)",120,"Sofia"],["Denmark (Copenhagen)
 ["Australia",[["Sydney, Melbourne, Canberra",660,"Sydney"],["Adelaide",630,"Adelaide"],["Brisbane",600,"Brisbane"],["Darwin",570,"Darwin"],["Perth",480,"Perth"]]]];
 const opt=(t,o,n)=>{const x=new Option(t,o);x.dataset.n=n;return x};
 $("tzs").append(opt(`Your time (${mine.n})`,mine.o,""),opt("UTC",0,"UTC"),...GROUPS.map(([g,a])=>{const e=el("optgroup");e.label=g;e.append(...a.map(x=>opt(...x)));return e}));
-$("tzs").onchange=e=>{shown=+e.target.value;shownName=e.target.selectedOptions[0].dataset.n;times();set(now);$("q").oninput();map.closePopup()};
+$("tzs").onchange=e=>{shown=+e.target.value;shownName=e.target.selectedOptions[0].dataset.n;times();set(now);$("q").oninput();map.closePopup();$("info").hidden=true};
 times();countdown();set(Date.now());
 // Full screen. iPhones don't allow it inside a page, so there the map opens in its own tab.
 const root=document.documentElement,isFull=()=>document.fullscreenElement||document.webkitFullscreenElement,
